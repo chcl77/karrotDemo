@@ -1,0 +1,23 @@
+.me { display: flex; align-items: center; gap: 20px; padding: 40px 0 24px; }
+.me .nick { font-size: 22px; font-weight: 800; }
+.me .sub { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--gray); margin-top: 6px; }
+.info { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.info div { background: #fafafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.info small { display: block; color: var(--gray); font-size: 12px; margin-bottom: 4px; }
+.info b { font-size: 14px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin: 36px 0 28px; }
+.tabs a { padding: 12px 0; font-size: 15px; font-weight: 700; color: var(--gray); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a.active { color: var(--text); border-color: var(--text); }
+.tab-panel { display: none; }
+.tab-panel.show { display: block; }
+@media (max-width: 1024px) { .info { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .info { grid-template-columns: repeat(2, 1fr); } }
+
+.me-action { margin-left: auto; }
+.link-orange { color: var(--orange); }
+#tab-chat .room-body { flex: 1; min-width: 0; }
+#tab-chat .room-name { font-size: 14px; }
+#tab-chat .room-sub { font-size: 12px; color: var(--gray); }
+#tab-chat .room-last { font-size: 13px; color: var(--gray); margin-top: 4px;
+                       overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row-item .thumb.sm { width: 48px; height: 48px; }

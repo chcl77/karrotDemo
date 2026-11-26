@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}DB 기능 | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/db.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="section-head db-title"><h2>DB 기능</h2></div>
+  <p class="db-lead">조건 검색(SELECT), 집계(JOIN + GROUP BY), 회원 추가(INSERT)를 실행하고 결과를 표로 보여줍니다.</p>
+
+  {# ---------------- 1) SELECT 조건 검색 ---------------- #}
+  <section class="db-sec" id="q1">
+    <h2><span class="num">1</span> 판매글 조건 검색 <small class="kind">SELECT</small></h2>
+    <p class="desc">검색어(텍스트 박스), 카테고리·판매 상태(드롭다운)를 조건으로 판매글을 찾습니다.</p>
+    <form class="db-form" method="get" action="/db#q1">
+      <label>제목 검색어<input name="keyword" value="{{ keyword }}" placeholder="예: 아이"></label>
+      <label>카테고리
+        <select name="category_id">
+          <option value="">전체</option>
+          {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if category_id == c.category_id|string %}selected{% endif %}>{{ c.category_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>판매 상태
+        <select name="status">
+          <option value="">전체</option>
+          {% for s in ['판매중', '예약중', '판매완료'] %}
+            <option {% if status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <input type="hidden" name="min_count" value="{{ min_count }}">
+      <button class="btn btn-primary">{{ icon('search', 15) }} 검색</button>
+    </form>
+    <pre class="sql">{{ SEARCH_SQL }}</pre>
+    <div class="result-head">결과 <span>{{ search_rows|length }}건</span></div>
+    {% if search_rows %}
+      <table class="rt">
+        <thead><tr><th>post_id</th><th>title</th><th class="num">price</th><th>status</th><th>category_name</th><th>district</th><th>nickname</th><th>created_at</th></tr></thead>
+        <tbody>
+          {% for r in search_rows %}
+          <tr><td>{{ r.post_id }}</td><td><a href="/post/{{ r.post_id }}">{{ r.title }}</a></td><td class="num">{{ '{:,}'.format(r.price) }}</td>
+              <td>{{ r.status }}</td><td>{{ r.category_name }}</td><td>{{ r.district }}</td><td>{{ r.nickname }}</td>
+              <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="no-results">No results &mdash; 조건에 맞는 판매글이 없습니다.</div>
+    {% endif %}
+  </section>
+
+  {# ---------------- 2) JOIN + GROUP BY ---------------- #}
+  <section class="db-sec" id="q2">
+    <h2><span class="num">2</span> 동네별 판매 현황 <small class="kind">SELECT + JOIN + GROUP BY</small></h2>
+    <p class="desc">Neighborhood와 Item_Post를 JOIN한 뒤 동네별로 묶어 매물 수, 거래완료 수, 평균·최고 가격을 집계합니다.</p>
+    <form class="db-form" method="get" action="/db#q2">
+      <label>최소 매물 수 (HAVING)
+        <select name="min_count">
+          {% for n in [1, 2, 3, 5] %}<option value="{{ n }}" {% if min_count == n %}selected{% endif %}>{{ n }}개 이상</option>{% endfor %}
+        </select>
+      </label>
+      <input type="hidden" name="keyword" value="{{ keyword }}">
+      <input type="hidden" name="category_id" value="{{ category_id }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <button class="btn btn-primary">집계</button>
+    </form>
+    <pre class="sql">{{ GROUP_SQL }}</pre>
+    <div class="result-head">결과 <span>{{ group_rows|length }}건</span></div>
+    {% if group_rows %}
+      <table class="rt">
+        <thead><tr><th>district</th><th class="num">post_cnt</th><th class="num">sold_cnt</th><th class="num">avg_price</th><th class="num">max_price</th></tr></thead>
+        <tbody>
+          {% for r in group_rows %}
+          <tr><td>{{ r.district }}</td><td class="num">{{ r.post_cnt }}</td><td class="num">{{ r.sold_cnt }}</td>
+              <td class="num">{{ '{:,}'.format(r.avg_price|int) }}</td><td class="num">{{ '{:,}'.format(r.max_price) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="no-results">No results &mdash; 조건에 맞는 동네가 없습니다.</div>
+    {% endif %}
+  </section>
+
+  {# ---------------- 3) INSERT ---------------- #}
+  <section class="db-sec" id="q3">
+    <h2><span class="num">3</span> 회원 추가 <small class="kind">INSERT</small></h2>
+    <p class="desc">일반 개체 Users에 새 행을 추가합니다. 빈 칸은 NULL로 전달되어 DBMS가 NOT NULL·기본키·UNIQUE 제약을 직접 검사합니다.</p>
+
+    {% if insert_result %}
+      {% if insert_result.ok %}
+        <div class="msg ok"><b>INSERT 성공</b> &mdash; 새 회원이 추가되었습니다. 추가된 행:</div>
+        <table class="rt new-row">
+          <thead><tr><th>user_id</th><th>password</th><th>nickname</th><th>name</th><th>birthday</th><th>join_date</th><th>phone</th><th>district</th></tr></thead>
+          <tbody><tr>
+            {% set r = insert_result.row %}
+            <td>{{ r.user_id }}</td><td>{{ r.password }}</td><td>{{ r.nickname }}</td><td>{{ r.name }}</td>
+            <td>{{ r.birthday }}</td><td>{{ r.join_date }}</td><td>{{ r.phone }}</td><td>{{ r.district }}</td>
+          </tr></tbody>
+        </table>
+      {% else %}
+        <div class="msg err"><b>INSERT 실패</b> &mdash; {{ insert_result.msg }}
+          <small>MySQL Error {{ insert_result.errno }}: {{ insert_result.dbms_msg }}</small></div>
+      {% endif %}
+    {% endif %}
+
+    <form class="db-form" method="post" action="/db#q3" novalidate>
+      <label>user_id (PK)<input name="user_id" value="{{ form.user_id or '' }}"></label>
+      <label>password<input name="password" value="{{ form.password or '' }}"></label>
+      <label>nickname<input name="nickname" value="{{ form.nickname or '' }}"></label>
+      <label>name<input name="name" value="{{ form.name or '' }}"></label>
+      <label>birthday<input type="date" name="birthday" value="{{ form.birthday or '' }}"></label>
+      <label>phone<input name="phone" value="{{ form.phone or '' }}" placeholder="010-0000-0000"></label>
+      <label>neighborhood
+        <select name="neighborhood_id">
+          <option value="">선택 안 함</option>
+          {% for n in neighborhoods %}
+            <option value="{{ n.neighborhood_id }}" {% if form.neighborhood_id == n.neighborhood_id|string %}selected{% endif %}>{{ n.district }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary">{{ icon('plus', 15) }} INSERT</button>
+    </form>
+    <pre class="sql">{{ INSERT_SQL }}</pre>
+  </section>
+</div>
+{% endblock %}

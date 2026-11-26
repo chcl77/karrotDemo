@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>믿을 만한<br>이웃 간 중고거래</h1>
+    <p>동네 주민들과 가깝고 따뜻한 거래를 지금 경험해 보세요.</p>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="#popular">인기매물 보기</a>
+      <a class="btn" href="/post/write">글쓰기</a>
+    </div>
+    <form class="hero-search" action="/search" method="get">
+      {{ icon('search', 18) }}
+      <input name="keyword" placeholder="어떤 물품을 찾고 있나요?">
+    </form>
+    <div class="hood-chips">
+      <a href="/" class="chip {% if not neighborhood_id %}active{% endif %}">{{ icon('map-pin', 14) }} 전체 동네</a>
+      {% for n in neighborhoods %}
+        <a href="/?neighborhood_id={{ n.neighborhood_id }}"
+           class="chip {% if neighborhood_id == n.neighborhood_id %}active{% endif %}">{{ n.district }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="section-head">
+    <h2>카테고리</h2>
+    <a href="/search">전체 보기</a>
+  </div>
+  <div class="categories">
+    {% for c in categories %}
+      <a class="cat" href="/search?category_id={{ c.category_id }}">
+        <span class="circle">{{ category_icon(c.category_name) }}</span>
+        {{ c.category_name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="section-head" id="popular">
+    <h2>인기매물</h2>
+    <a href="/search?sort=popular{% if neighborhood_id %}&neighborhood_id={{ neighborhood_id }}{% endif %}">더 보기</a>
+  </div>
+  {% if popular %}
+    <div class="cards">{% for p in popular %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty">{{ icon('package', 40) }}<b>등록된 매물이 없어요</b>첫 번째 매물을 올려보세요.</div>
+  {% endif %}
+
+  <div class="section-head">
+    <h2>방금 올라온 매물</h2>
+    <a href="/search?sort=recent{% if neighborhood_id %}&neighborhood_id={{ neighborhood_id }}{% endif %}">더 보기</a>
+  </div>
+  {% if recent %}
+    <div class="cards">{% for p in recent %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty">{{ icon('package', 40) }}<b>등록된 매물이 없어요</b></div>
+  {% endif %}
+</div>
+{% endblock %}

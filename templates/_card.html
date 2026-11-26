@@ -1,0 +1,20 @@
+<a class="card" href="/post/{{ p.post_id }}">
+  <div class="card-photo">
+    {% if p.thumb %}<img src="{{ p.thumb }}" alt="{{ p.title }}" loading="lazy">{% else %}{{ icon('image', 36, stroke_width=1.4) }}{% endif %}
+  </div>
+  <div class="card-desc">
+    <div class="card-title">
+      {% if p.status == '예약중' %}<span class="badge reserved">예약중</span>{% endif %}
+      {% if p.status == '판매완료' %}<span class="badge sold">거래완료</span>{% endif %}
+      {{ p.title }}
+    </div>
+    <div class="card-price">{{ p.price | won }}</div>
+    <div class="card-meta">{{ p.district }} · {{ p.created_at.strftime('%Y.%m.%d') }}</div>
+    {% if p.like_cnt or p.chat_cnt %}
+    <div class="card-counts">
+      {% if p.like_cnt %}<span>{{ icon('heart', 13) }}{{ p.like_cnt }}</span>{% endif %}
+      {% if p.chat_cnt %}<span>{{ icon('chat', 13) }}{{ p.chat_cnt }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</a>

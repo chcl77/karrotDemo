@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}당근마켓 - 동네 중고거래{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block style %}{% endblock %}
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="/">
+      {{ carrot_logo(26) }}
+      당근마켓
+    </a>
+    <nav class="gnb">
+      <a href="/" class="{% if request.path in ['/', '/search'] or request.path.startswith('/post') %}active{% endif %}">중고거래</a>
+      <a href="/chat" class="{% if request.path.startswith('/chat') %}active{% endif %}">채팅</a>
+      <a href="/db" class="{% if request.path == '/db' %}active{% endif %}">DB 기능</a>
+    </nav>
+    <div class="header-right">
+      <form class="search-pill" action="/search" method="get">
+        {{ icon('search', 17) }}
+        <input name="keyword" placeholder="물품이나 동네를 검색해 보세요" value="{{ request.args.get('keyword', '') }}">
+      </form>
+      {% if session.user_id %}
+        <a class="btn btn-primary" href="/post/write">글쓰기</a>
+        <details class="profile-menu">
+          <summary>
+            <span class="avatar sm">{{ session.nickname[0] }}</span>
+            <span class="nick">{{ session.nickname }}</span>
+            {{ icon('chevron-down', 16) }}
+          </summary>
+          <div class="dropdown">
+            <a href="/mypage">{{ icon('user', 17) }} 나의 당근</a>
+            <a href="/chat">{{ icon('chat', 17) }} 채팅</a>
+            <a href="/logout">{{ icon('logout', 17) }} 로그아웃</a>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn" href="/login">로그인</a>
+        <a class="btn btn-primary" href="/register">회원가입</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="main">
+{% block content %}{% endblock %}
+</main>
+
+<script>
+  // 프로필 메뉴: 바깥을 클릭하면 닫기
+  document.addEventListener("click", e => {
+    document.querySelectorAll(".profile-menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  });
+</script>
+</body>
+</html>

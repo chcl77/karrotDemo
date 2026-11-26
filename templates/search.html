@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="section-head search-title">
+    <h2>{{ title }}<span class="count">{{ posts|length }}개</span></h2>
+  </div>
+
+  <div class="filter-bar">
+    <div class="chips">
+      <a href="/search?sort={{ sort }}{% if keyword %}&keyword={{ keyword|urlencode }}{% endif %}"
+         class="chip {% if not category_id %}active{% endif %}">전체</a>
+      {% for c in categories %}
+        <a href="/search?category_id={{ c.category_id }}&sort={{ sort }}{% if keyword %}&keyword={{ keyword|urlencode }}{% endif %}"
+           class="chip {% if category_id == c.category_id %}active{% endif %}">{{ category_icon(c.category_name, 14) }} {{ c.category_name }}</a>
+      {% endfor %}
+    </div>
+    <div class="sort">
+      {% set base = '/search?' ~ ('keyword=' ~ keyword|urlencode ~ '&' if keyword else '') ~ ('category_id=' ~ category_id ~ '&' if category_id else '') %}
+      <a href="{{ base }}sort=recent" class="{% if sort != 'popular' %}on{% endif %}">최신순</a>
+      <a href="{{ base }}sort=popular" class="{% if sort == 'popular' %}on{% endif %}">인기순</a>
+    </div>
+  </div>
+
+  {% if posts %}
+    <div class="cards">{% for p in posts %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty">{{ icon('search', 40) }}<b>검색 결과가 없어요</b>다른 검색어나 카테고리를 선택해 보세요.</div>
+  {% endif %}
+</div>
+{% endblock %}

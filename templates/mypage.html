@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}나의 당근 | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mypage.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="me">
+    <div class="avatar lg">{{ user.nickname[0] }}</div>
+    <div>
+      <div class="nick">{{ user.nickname }}</div>
+      <div class="sub">{{ icon('map-pin', 14) }} {{ user.province }} {{ user.city }} {{ user.district }} · {{ user.join_date.strftime('%Y년 %m월') }} 가입</div>
+    </div>
+    <a class="btn btn-sm me-action" href="/verify">{{ icon('map-pin', 14) }} 동네 변경</a>
+  </div>
+
+  <div class="info">
+    <div><small>이름</small><b>{{ user.name }}</b></div>
+    <div><small>나이</small><b>{{ user.age }}세</b></div>
+    <div><small>아이디</small><b>{{ user.user_id }}</b></div>
+    <div><small>생년월일</small><b>{{ user.birthday.strftime('%Y.%m.%d') }}</b></div>
+    <div><small>전화번호</small><b>{{ user.phone }}</b></div>
+    <div><small>내 동네</small><b>{{ user.district }}</b></div>
+  </div>
+
+  <nav class="tabs">
+    <a href="#sell" data-tab="sell">판매내역 {{ my_posts|length }}</a>
+    <a href="#like" data-tab="like">관심목록 {{ liked_posts|length }}</a>
+    <a href="#chat" data-tab="chat">채팅 {{ rooms|length }}</a>
+  </nav>
+
+  <section class="tab-panel" id="tab-sell">
+    {% if my_posts %}
+      <div class="cards">{% for p in my_posts %}{% include "_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty">{{ icon('package', 40) }}<b>판매 내역이 없어요</b><a class="link-orange" href="/post/write">첫 물건 올리기</a></div>
+    {% endif %}
+  </section>
+
+  <section class="tab-panel" id="tab-like">
+    {% if liked_posts %}
+      <div class="cards">{% for p in liked_posts %}{% include "_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty">{{ icon('heart', 40) }}<b>관심 목록이 비어있어요</b>마음에 드는 물건에 하트를 눌러보세요.</div>
+    {% endif %}
+  </section>
+
+  <section class="tab-panel" id="tab-chat">
+    {% for r in rooms %}
+      <a class="row-item" href="/chat/{{ r.room_id }}">
+        <div class="avatar">{{ r.other_name[0] }}</div>
+        <div class="room-body">
+          <div class="room-name"><b>{{ r.other_name }}</b>
+            <span class="room-sub">{{ r.other_district }} · {{ r.title }}</span></div>
+          <div class="room-last">
+            {{ r.last_msg or '아직 메시지가 없어요' }}</div>
+        </div>
+        <div class="thumb sm">{% if r.thumb %}<img src="{{ r.thumb }}" alt="">{% endif %}</div>
+      </a>
+    {% else %}
+      <div class="empty">{{ icon('chat', 40) }}<b>채팅 내역이 없어요</b></div>
+    {% endfor %}
+  </section>
+</div>
+<script>
+  function showTab() {
+    const id = (location.hash || "#sell").slice(1);
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("show", p.id === "tab-" + id));
+    document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === id));
+  }
+  window.addEventListener("hashchange", showTab); showTab();
+</script>
+{% endblock %}

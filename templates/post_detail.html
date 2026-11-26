@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/post.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="crumb">
+    <a href="/">홈</a>{{ icon('chevron-right', 14) }}
+    <a href="/search?category_id={{ post.category_id }}">{{ post.category_name }}</a>
+  </div>
+
+  <div class="detail">
+    <div class="gallery">
+      {% if images %}
+        <div class="slides">{% for img in images %}<img src="{{ img.image_url }}" alt="">{% endfor %}</div>
+        {% if images|length > 1 %}<span class="count">1 / {{ images|length }} · 옆으로 넘기기</span>{% endif %}
+      {% else %}
+        <div class="noimg">{{ icon('image', 64, stroke_width=1.2) }}</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="seller">
+        <div class="avatar">{{ post.nickname[0] }}</div>
+        <div>
+          <b>{{ post.nickname }}</b>
+          <div class="sub">{{ icon('map-pin', 13) }} {{ post.city }} {{ post.district }}</div>
+        </div>
+      </div>
+
+      <section class="article">
+        <h1>
+          {% if post.status == '예약중' %}<span class="badge reserved">예약중</span>{% endif %}
+          {% if post.status == '판매완료' %}<span class="badge sold">거래완료</span>{% endif %}
+          {{ post.title }}
+        </h1>
+        <p class="meta">{{ post.category_name }} · {{ post.created_at | ago }}</p>
+        <p class="price">{{ post.price | won }}</p>
+        <p class="body">{{ post.contents or '' }}</p>
+        <div class="counts">
+          <span>{{ icon('heart', 14) }} 관심 {{ like_cnt }}</span>
+          <span>{{ icon('chat', 14) }} 채팅 {{ rooms|length }}</span>
+        </div>
+      </section>
+
+      {% if session.user_id == post.writer_id %}
+        <div class="owner">
+          <form action="/post/{{ post.post_id }}/status" method="post" class="status-form">
+            <select name="status">
+              {% for s in ['판매중', '예약중', '판매완료'] %}
+                <option {% if post.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn">상태 변경</button>
+          </form>
+          <form action="/post/{{ post.post_id }}/delete" method="post" onsubmit="return confirm('게시글을 삭제할까요?')">
+            <button class="btn btn-danger">{{ icon('trash', 15) }} 삭제</button>
+          </form>
+        </div>
+
+        <div class="chat-rooms">
+          <h3>대화 중인 채팅 {{ rooms|length }}</h3>
+          {% for r in rooms %}
+            <a class="row-item" href="/chat/{{ r.room_id }}">
+              <div class="avatar">{{ r.buyer[0] }}</div>
+              <div class="chat-row-body"><b>{{ r.buyer }}</b><div class="chat-row-sub">구매 문의</div></div>
+              {{ icon('chevron-right', 18) }}
+            </a>
+          {% else %}
+            <p class="chat-empty">아직 채팅이 없어요.</p>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="actions">
+          {% if session.user_id %}
+            <form action="/post/{{ post.post_id }}/like" method="post">
+              <button class="like-btn {% if liked %}on{% endif %}" title="관심">
+                {{ icon('heart', 22, fill='currentColor' if liked else 'none') }}
+              </button>
+            </form>
+            <form action="/chat/start/{{ post.post_id }}" method="post" class="chat-form">
+              <button class="btn btn-primary btn-lg">{{ icon('chat', 18) }} 채팅하기</button>
+            </form>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="/login">로그인하고 채팅하기</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if others %}
+    <div class="section-head"><h2>{{ post.nickname }}님의 다른 판매 물품</h2></div>
+    <div class="cards">{% for p in others %}{% include "_card.html" %}{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

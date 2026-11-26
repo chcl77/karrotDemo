@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}동네 인증 | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="narrow auth wide">
+  {% if pending %}{% include "_signup_steps.html" with context %}{% endif %}
+
+  <div class="auth-head">
+    <span class="shield">{{ icon('shield-check', 44, stroke_width=1.5) }}</span>
+    <h1>동네 인증하기</h1>
+    <p>
+      {% if pending %}{{ pending.nickname }}님, 지금 계신 동네를 선택해 주세요.
+      {% else %}새로 인증한 동네가 내 동네로 바뀌어요.{% endif %}
+    </p>
+  </div>
+
+  <form method="post">
+    <div class="hood-list">
+      {% for n in neighborhoods %}
+        <label class="hood">
+          <input type="radio" name="neighborhood_id" value="{{ n.neighborhood_id }}" required
+                 {% if n.neighborhood_id == current_id %}checked{% endif %}>
+          <span class="pin">{{ icon('map-pin', 18) }}</span>
+          <span>
+            <div class="name">{{ n.district }}</div>
+            <div class="addr">{{ n.province }} {{ n.city }}</div>
+          </span>
+          <span class="tick">{{ icon('check', 13, stroke_width=3) }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary btn-lg">{{ '인증하고 가입 완료' if pending else '이 동네로 인증하기' }}</button>
+  </form>
+</div>
+{% endblock %}

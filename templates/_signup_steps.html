@@ -1,0 +1,13 @@
+{# 회원가입 단계 표시: step=1 정보 입력, step=2 동네 인증 (스타일은 css/auth.css) #}
+{% set step = 2 if request.path == '/verify' else 1 %}
+<div class="steps">
+  <span class="step {{ 'on' if step == 1 else 'done' }}">
+    <span class="step-num">{% if step > 1 %}{{ icon('check', 13, stroke_width=3) }}{% else %}1{% endif %}</span>
+    정보 입력
+  </span>
+  <span class="step-line"></span>
+  <span class="step {{ 'on' if step == 2 }}">
+    <span class="step-num">2</span>
+    동네 인증
+  </span>
+</div>

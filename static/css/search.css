@@ -1,0 +1,6 @@
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.filter-bar .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.sort a { font-size: 13px; color: var(--gray); margin-left: 12px; }
+.sort a.on { color: var(--text); font-weight: 700; }
+.count { font-size: 14px; color: var(--gray); font-weight: 500; margin-left: 6px; }
+.search-title { margin-top: 40px; }

@@ -1,0 +1,44 @@
+.crumb { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--gray); margin: 28px 0 16px; }
+.crumb a:hover { color: var(--text); }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.gallery { border-radius: 12px; overflow: hidden; background: var(--bg); position: relative; aspect-ratio: 1; }
+.gallery .slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gallery .slides::-webkit-scrollbar { display: none; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; scroll-snap-align: start; }
+.gallery .noimg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-2); }
+.gallery .count { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.55); color: #fff;
+                  font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+.seller { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.seller b { font-size: 15px; }
+.seller .sub { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--gray); margin-top: 2px; }
+.article { padding: 24px 0; border-bottom: 1px solid var(--border); }
+.article h1 { font-size: 22px; font-weight: 800; line-height: 1.4; margin: 0; letter-spacing: -0.03em; }
+.article .meta { font-size: 13px; color: var(--gray); margin: 6px 0 0; }
+.article .price { font-size: 24px; font-weight: 800; margin: 14px 0 0; }
+.article .body { font-size: 15px; line-height: 1.75; color: var(--text-2); margin: 20px 0; white-space: pre-wrap; word-break: break-all; }
+.article .counts { display: flex; gap: 12px; font-size: 13px; color: var(--gray); }
+.article .counts span { display: inline-flex; align-items: center; gap: 4px; }
+.actions { display: flex; gap: 8px; padding-top: 20px; }
+.like-btn { width: 52px; height: 52px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+            color: var(--gray); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.like-btn.on { color: var(--orange); border-color: #ffd2b3; background: var(--orange-soft); }
+.owner { display: flex; gap: 8px; padding-top: 20px; flex-wrap: wrap; }
+.owner select { height: 40px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-family: inherit; font-size: 14px; }
+.chat-rooms { margin-top: 28px; }
+.chat-rooms h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+@media (max-width: 760px) { .detail { grid-template-columns: 1fr; gap: 24px; } }
+
+/* 글쓰기 */
+.write { padding-top: 40px; }
+.write h1 { font-size: 24px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.03em; }
+.write-note { display: flex; align-items: center; gap: 4px; margin: 0 0 28px; font-size: 14px; color: var(--gray); }
+.write textarea[name=image_urls] { min-height: 90px; }
+.write textarea[name=contents] { min-height: 200px; }
+
+/* 판매자 전용 영역 / 채팅하기 */
+.status-form { display: flex; gap: 8px; }
+.chat-form { flex: 1; }
+.chat-row-body { flex: 1; }
+.chat-row-body b { font-size: 14px; }
+.chat-row-sub { font-size: 12px; color: var(--gray); }
+.chat-empty { font-size: 14px; color: var(--gray); }

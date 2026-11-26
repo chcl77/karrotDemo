@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}글쓰기 | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/post.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="narrow write">
+  <h1>내 물건 팔기</h1>
+  <p class="write-note">
+    {{ icon('map-pin', 14) }} 거래 동네는 내 동네로 자동 등록돼요.</p>
+  <form method="post">
+    <div class="field">
+      <label>사진 URL</label>
+      <textarea class="input" name="image_urls" rows="3"
+                placeholder="이미지 주소를 한 줄에 하나씩 입력하세요&#10;https://example.com/photo1.jpg"></textarea>
+    </div>
+    <div class="field">
+      <label>제목</label>
+      <input class="input" name="title" maxlength="100" placeholder="제목" required>
+    </div>
+    <div class="field">
+      <label>카테고리</label>
+      <select class="input" name="category_id" required>
+        {% for c in categories %}
+          <option value="{{ c.category_id }}">{{ c.category_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>가격</label>
+      <input class="input" type="number" name="price" min="0" placeholder="₩ 가격을 입력해 주세요 (0원은 나눔)" required>
+    </div>
+    <div class="field">
+      <label>자세한 설명</label>
+      <textarea class="input" name="contents" rows="8"
+                placeholder="게시글 내용을 작성해 주세요.&#10;신뢰할 수 있는 거래를 위해 자세히 적어주세요."></textarea>
+    </div>
+    <button class="btn btn-primary btn-lg">작성 완료</button>
+  </form>
+</div>
+{% endblock %}

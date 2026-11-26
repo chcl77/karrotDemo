@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}채팅 | 당근마켓{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+<div class="chat-box {{ 'has-room' if room else 'no-room' }}">
+  <aside class="room-list">
+    <div class="list-head">채팅 {{ my_rooms|length }}</div>
+    <div class="rooms">
+      {% for r in my_rooms %}
+        <a class="room-item {% if room and r.room_id == room.room_id %}active{% endif %}" href="/chat/{{ r.room_id }}">
+          <div class="avatar">{{ r.other_name[0] }}</div>
+          <div class="body">
+            <div class="name">{{ r.other_name }}<span class="sub">{{ r.other_district }} · {{ (r.last_at or r.created_at) | ago }}</span></div>
+            <div class="last">{{ r.last_msg or '대화를 시작해 보세요' }}</div>
+          </div>
+          <div class="pthumb">{% if r.thumb %}<img src="{{ r.thumb }}" alt="">{% endif %}</div>
+        </a>
+      {% else %}
+        <div class="empty">{{ icon('chat', 36) }}<b>채팅이 없어요</b>마음에 드는 매물에 채팅을 걸어보세요.</div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="conv">
+  {% if not room %}
+    <div class="conv-empty">
+      {{ icon('calendar', 56, stroke_width=1.3) }}
+      <b>대화할 채팅방을 선택해 주세요</b>
+      <span>왼쪽 목록에서 이웃과의 대화를 골라 보세요</span>
+    </div>
+  {% else %}
+    <div class="conv-head">{{ current.other_name }}<span class="sub">· {{ current.other_district }}</span></div>
+
+    <div class="product-bar">
+      <a class="pthumb" href="/post/{{ room.post_id }}">{% if room.thumb %}<img src="{{ room.thumb }}" alt="">{% else %}{{ icon('image', 20) }}{% endif %}</a>
+      <a class="info" href="/post/{{ room.post_id }}">
+        {% if room.post_status == '예약중' %}<span class="badge reserved">예약중</span>{% endif %}
+        {% if room.post_status == '판매완료' %}<span class="badge sold">거래완료</span>{% endif %}
+        {{ room.post_title }}
+        <b>{{ room.price | won }}</b>
+      </a>
+      <button class="btn btn-sm" type="button" onclick="document.getElementById('apptForm').classList.toggle('open')">
+        {{ '약속수정' if appt else '약속잡기' }}
+      </button>
+    </div>
+
+    {% if appt %}
+    <div class="appt-strip">
+      {{ icon('calendar', 15) }}
+      {{ appt.meet_time.strftime('%m월 %d일 %H:%M') }} · {{ appt.place }}
+      <span class="st">{{ appt.status }}</span>
+    </div>
+    {% endif %}
+
+    <form id="apptForm" class="appt-form" action="/chat/{{ room.room_id }}/appointment" method="post">
+      {{ icon('clock', 16) }}
+      <input name="place" placeholder="거래 장소 (예: 망원역 2번 출구)" value="{{ appt.place if appt else '' }}" required>
+      <input type="datetime-local" name="meet_time" value="{{ appt.meet_time.strftime('%Y-%m-%dT%H:%M') if appt else '' }}" required>
+      <select name="status">
+        {% for s in ['예정', '완료', '취소'] %}
+          <option {% if appt and appt.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary btn-sm">저장</button>
+    </form>
+
+    <div class="messages" id="messages">
+      {% for m in messages %}
+        {% if loop.first or m.sent_at.date() != loop.previtem.sent_at.date() %}
+          <div class="date-pill">{{ m.sent_at.strftime('%Y.%m.%d') }}</div>
+        {% endif %}
+        {% set mine = m.sender_id == session.user_id %}
+        <div class="msg-row {% if mine %}mine{% endif %}">
+          {% if not mine %}<div class="avatar">{{ m.nickname[0] }}</div>{% endif %}
+          <div class="bubble">{{ m.contents }}</div>
+          <span class="msg-time">{{ '오전' if m.sent_at.hour < 12 else '오후' }} {{ (m.sent_at.hour % 12) or 12 }}:{{ '%02d' % m.sent_at.minute }}</span>
+        </div>
+      {% else %}
+        <div class="date-pill">{{ room.created_at.strftime('%Y.%m.%d') }}</div>
+        <p class="first-msg">첫 메시지를 보내 대화를 시작해 보세요.</p>
+      {% endfor %}
+    </div>
+
+    <form class="composer" method="post">
+      <input name="contents" placeholder="메시지를 입력해 주세요" autocomplete="off" required autofocus>
+      <button class="send-btn" title="전송">{{ icon('send', 18) }}</button>
+    </form>
+  {% endif %}
+  </section>
+</div>
+</div>
+<script>
+  const box = document.getElementById("messages");
+  if (box) box.scrollTop = box.scrollHeight;
+</script>
+{% endblock %}

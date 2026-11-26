@@ -1,0 +1,38 @@
+/* 로그인 / 회원가입 / 동네 인증 화면 */
+.auth { max-width: 420px; padding-top: 56px; }
+.auth.wide { max-width: 460px; padding-top: 48px; }
+.auth-head { text-align: center; margin-bottom: 28px; }
+.auth-head .logo-mark { display: flex; justify-content: center; margin-bottom: 16px; }
+.auth-head .shield { display: inline-flex; color: var(--orange); margin-bottom: 12px; }
+.auth-head h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+.auth-head p { margin: 0; font-size: 14px; color: var(--gray); }
+.auth-submit { margin-top: 8px; }
+.auth-foot { text-align: center; margin-top: 24px; font-size: 14px; color: var(--gray); }
+.auth-foot a { color: var(--orange); font-weight: 700; }
+
+/* 회원가입 단계 표시 (1 정보 입력 -> 2 동네 인증) */
+.steps { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 28px;
+         font-size: 13px; font-weight: 700; }
+.step { display: flex; align-items: center; gap: 6px; color: var(--gray); }
+.step-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--bg); color: var(--gray); }
+.step.on { color: var(--orange); }
+.step.on .step-num { background: var(--orange); color: #fff; }
+.step.done .step-num { background: var(--orange-soft); color: var(--orange); }
+.step-line { width: 32px; height: 1px; background: var(--border); }
+
+/* 동네 선택 목록 */
+.hood-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.hood { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border);
+        border-radius: 10px; cursor: pointer; transition: .15s; }
+.hood:hover { border-color: var(--gray-2); }
+.hood input { display: none; }
+.hood .pin { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); color: var(--gray);
+             display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hood .name { font-size: 15px; font-weight: 700; }
+.hood .addr { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.hood .tick { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border);
+              display: flex; align-items: center; justify-content: center; color: transparent; }
+.hood:has(input:checked) { border-color: var(--orange); background: var(--orange-soft); }
+.hood:has(input:checked) .pin { background: var(--orange); color: #fff; }
+.hood:has(input:checked) .tick { background: var(--orange); border-color: var(--orange); color: #fff; }
